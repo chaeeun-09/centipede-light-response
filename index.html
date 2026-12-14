@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>왕지네 빛 반응 분석</title>
+<meta name="claude:search" content="실험 영상을 올리면 브라우저 안에서 지네의 위치를 프레임마다 추적해 이동거리, 속도, 빛 자극 후 반응시간을 계산하는 분석 도구입니다. 파일 이름(S.j.4.2)에서 이름, 개체, 회차를 읽어 실험별 표와 개체별 요약, 이동 경로와 속도 그래프를 보여 주고 CSV로 복사할 수 있습니다. 한국어와 일본어를 지원하는 동물 행동 실험용 영상 트래킹 도구입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--co:#ff6f59;--bg:light-dark(#fff,#0d1714);--ink:light-dark(#10201c,#e8f1ec);--mute:light-dark(#5b6b66,#9fb2ab);--line:light-dark(#dde5e2,#24352f);--card:light-dark(#f4f8f6,#13211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight","Noto Sans KR","Noto Sans JP",sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:16px}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:40px 0}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--co);outline-offset:2px}
+input{font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff;padding:28px 0 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.brand{font-weight:700;color:var(--lime);font-size:15px}
+.lang{display:flex;gap:6px}
+.lang button{background:transparent;color:#fff;border-color:#ffffff55;min-height:40px;padding:0 14px}
+.lang button[aria-pressed=true]{background:var(--lime);color:var(--g);border-color:var(--lime)}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:16ch}
+.lead{max-width:62ch;color:#d9ebe4;margin:14px 0 6px}
+.rule{color:var(--lime);font-weight:600;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:260px;border:2px dashed #e6f5c899;border-radius:18px;background:#ffffff0d;text-align:center;padding:24px;cursor:pointer}
+.drop.on{background:#e6f5c822;border-color:var(--lime)}
+.drop svg{width:92px;height:56px}
+.drop b{font-size:18px}
+.drop input{display:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.acts button{background:var(--lime);color:var(--g);border:0}
+.acts button.ghost{background:transparent;color:#fff;border:1px solid #ffffff55}
+.prog{width:100%;max-width:420px;display:none}
+.prog.on{display:block}
+.bar{height:8px;background:#ffffff22;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--co)}
+.prog small{display:block;margin-top:6px;color:#d9ebe4;font-size:13px}
+.set{background:var(--lime);color:var(--g);border-radius:18px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;align-content:start}
+.set label{display:block;font-size:13px;font-weight:600}
+.set input{background:#fff;color:#10201c;border-color:#00463c33;margin-top:4px}
+.set p{grid-column:1/-1;margin:4px 0 0;font-size:13px;color:#2d4a42}
+</style>
+<header class="hero">
+ <div class="w">
+  <div class="top"><span class="brand" data-t="brand">빛 반응 행동 데이터화</span>
+   <div class="lang"><button id="lk" aria-pressed="true">한국어</button><button id="lj" aria-pressed="false">日本語</button></div>
+  </div>
+  <h1 data-t="title">왕지네 빛 반응 분석</h1>
+  <p class="lead" data-t="lead">실험 영상을 넣으면 브라우저 안에서 지네를 추적해 이동거리·속도·반응시간을 계산합니다. 영상은 어디에도 업로드되지 않습니다.</p>
+  <p class="rule" data-t="rule">파일 이름 규칙: S.j.4.2 → 이름 S.j · 개체 4 · 2번째 실험</p>
+  <div class="grid">
+   <label class="drop" id="drop" tabindex="0">
+    <svg viewBox="0 0 92 56" aria-hidden="true"><path d="M6 40 C20 10,34 50,48 24 S76 30,86 14" fill="none" stroke="#e6f5c8" stroke-width="5" stroke-linecap="round"/><g fill="#ff6f59"><circle cx="86" cy="14" r="6"/></g><g stroke="#e6f5c8" stroke-width="2" stroke-linecap="round"><path d="M16 26l-4-6M16 30l-6 2M30 30l2-7M30 34l-2 7M44 28l4-6M44 30l-3 7M60 24l1-7M60 28l3 6M74 24l3-6M74 26l-1 7"/></g></svg>
+    <b data-t="drop">영상 파일을 여기로 끌어오거나 눌러서 선택 (여러 개 가능)</b>
+    <input id="file" type="file" accept="video/*" multiple>
+    <div class="acts"><button type="button" id="sample" data-t="sample">예시 데이터로 보기</button><button type="button" class="ghost" id="clear" data-t="clear">모두 지우기</button></div>
+    <div class="prog" id="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt"></small></div>
+   </label>
+   <div class="set">
+    <label><span data-t="s_cm">화면 가로 실제 길이(cm)</span><input id="cm" type="number" min="0" step="0.1" inputmode="decimal" placeholder="예: 30"></label>
+    <label><span data-t="s_light">빛 켜짐 시각(s, 비우면 자동)</span><input id="light" type="number" min="0" step="0.1" inputmode="decimal"></label>
+    <label><span data-t="s_fps">분석 프레임/초</span><input id="fps" type="number" min="1" max="30" step="1" value="5"></label>
+    <label><span data-t="s_thr">움직임 판정 속도</span> <span class="u"></span>/s<input id="thr" type="number" min="0" step="0.1" value="0.5"></label>
+    <label><span data-t="s_diff">감도(차이 임계값)</span><input id="diff" type="number" min="5" max="120" step="1" value="30"></label>
+    <label><span data-t="s_area">최소 크기(px)</span><input id="area" type="number" min="1" step="1" value="12"></label>
+    <p data-t="hint">카메라는 고정, 배경은 단순할수록 정확합니다. 영상 중간에 밝기가 크게 바뀌면 그 순간을 빛 켜짐으로 자동 인식합니다. 길이를 비우면 거리는 화면 가로 대비 %(%W)로 표시됩니다.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.note{font-size:13px;color:var(--co);font-weight:600;margin:-8px 0 12px;display:none}
+.note.on{display:block}
+#res tbody tr{cursor:pointer}
+#res tbody tr:hover{background:var(--card)}
+#res tbody tr.sel{background:light-dark(#e6f5c8,#1d3329)}
+#res td input{width:76px;min-height:36px;padding:4px 6px;text-align:right}
+#res td input.s{width:56px}
+.rt{color:var(--co);font-weight:700}
+.empty{color:var(--mute);padding:28px 0;text-align:center}
+</style>
+<section>
+ <div class="w">
+  <h2 data-t="h_res">실험별 결과</h2>
+  <p class="note" id="snote" data-t="sample_note">예시 데이터입니다. 실제 영상을 넣으면 대체됩니다.</p>
+  <div class="scroll"><table id="res"><thead></thead><tbody></tbody></table></div>
+  <div class="empty" id="empty" data-t="empty">아직 분석한 영상이 없습니다.</div>
+ </div>
+</section>
+
+<style>
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.det{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:16px;padding:16px}
+.panel h3{margin:0 0 10px;font-size:16px}
+#trk{width:100%;display:block;border-radius:10px;background:#1b2b26}
+#spd{width:100%;height:240px;display:block}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#dname{color:var(--mute);font-weight:400}
+</style>
+<section style="padding-top:0">
+ <div class="w">
+  <h2><span data-t="h_det">이동 경로와 속도</span> <span id="dname"></span></h2>
+  <div class="det">
+   <div class="panel"><h3 data-t="trk">이동 경로</h3><canvas id="trk" width="640" height="360"></canvas>
+    <div class="leg"><span><i style="background:#c9d4d0"></i><span data-t="before">빛 켜기 전</span></span><span><i style="background:#ff6f59"></i><span data-t="after">빛 켜진 후</span></span></div></div>
+   <div class="panel"><h3><span data-t="spd">시간에 따른 속도</span> (<span class="u"></span>/s)</h3><svg id="spd"></svg>
+    <div class="leg"><span><i style="background:#ff6f59;height:10px;width:3px"></i><span data-t="lighton">빛 켜짐</span></span><span><i style="background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)"></i><span data-t="thrl">움직임 판정 기준</span></span></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.sum{background:var(--g);color:#fff}
+.sum table th{color:#bcd8cf}.sum th,.sum td{border-color:#ffffff22}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
+@media(max-width:820px){.bars{grid-template-columns:minmax(0,1fr)}}
+.bars h3{margin:0 0 12px;font-size:16px;color:var(--lime)}
+.br{display:grid;grid-template-columns:56px minmax(0,1fr) 76px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.br div{height:22px;background:#ffffff14;border-radius:6px;overflow:hidden}
+.br i{display:block;height:100%;background:var(--lime);border-radius:6px}
+.br.rt i{background:var(--co)}
+.br span:last-child{text-align:right}
+</style>
+<section class="sum">
+ <div class="w">
+  <h2 data-t="h_sum">개체별 요약</h2>
+  <div class="scroll"><table id="sumt"><thead></thead><tbody></tbody></table></div>
+  <div class="bars"><div><h3 data-t="bar_rt">평균 반응시간 (s)</h3><div id="b1"></div></div><div><h3><span data-t="bar_dist">평균 총 이동거리</span> (<span class="u"></span>)</h3><div id="b2"></div></div></div>
+ </div>
+</section>
+
+<style>
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.exp button{background:var(--g);color:#fff;border:0}
+textarea{width:100%;height:180px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ok{color:var(--co);font-weight:600;align-self:center}
+</style>
+<section>
+ <div class="w">
+  <h2 data-t="h_exp">내보내기</h2>
+  <p data-t="exp_hint" style="color:var(--mute);margin-top:-6px">복사한 뒤 엑셀이나 구글 시트에 붙여 넣으세요.</p>
+  <div class="exp"><button id="ccsv" data-t="copy_csv">CSV 복사</button><button id="cjson" data-t="copy_json">JSON 복사</button><span class="ok" id="ok"></span></div>
+  <textarea id="out" readonly></textarea>
+ </div>
+</section>
+
+<video id="vid" muted playsinline style="display:none"></video>
+<canvas id="work" style="display:none"></canvas>
+
+<script>
+{
+const T={ko:{},ja:{
+brand:"光反応の行動データ化",title:"オオムカデ光反応分析",lead:"実験動画を入れると、ブラウザ内でムカデを追跡し、移動距離・速度・反応時間を計算します。動画はどこにもアップロードされません。",rule:"ファイル名の規則: S.j.4.2 → 名前 S.j・個体 4・2回目の実験",drop:"動画ファイルをここにドラッグ、またはクリックして選択(複数可)",sample:"サンプルデータで見る",clear:"すべて消去",s_cm:"画面の横の実際の長さ(cm)",s_light:"点灯時刻(秒、空欄で自動)",s_fps:"解析フレーム/秒",s_thr:"動き判定速度",s_diff:"感度(差分しきい値)",s_area:"最小サイズ(px)",hint:"カメラは固定、背景はシンプルなほど正確です。動画の途中で明るさが大きく変わると、その瞬間を点灯として自動認識します。長さ未入力の場合、距離は画面幅に対する%(%W)で表示されます。",h_res:"実験ごとの結果",sample_note:"サンプルデータです。実際の動画を入れると置き換わります。",empty:"まだ解析した動画がありません。",h_det:"移動経路と速度",trk:"移動経路",before:"点灯前",after:"点灯後",spd:"時間ごとの速度",lighton:"点灯",thrl:"動き判定の基準",h_sum:"個体ごとのまとめ",bar_rt:"平均反応時間 (秒)",bar_dist:"平均総移動距離",h_exp:"エクスポート",exp_hint:"コピーしてExcelやGoogleスプレッドシートに貼り付けてください。",copy_csv:"CSVをコピー",copy_json:"JSONをコピー",
+copied:"コピーしました",proc:"解析中",err:"この動画を読み込めません(MP4 H.264 推奨)",nr:"反応なし",auto:"自動",
+cols:["ファイル","名前","個体","回","点灯(秒)","反応時間(秒)","総移動距離","平均速度","最大速度","動いた割合","点灯前速度","点灯後速度"],
+scols:["名前","個体","実験数","平均反応時間(秒)","反応時間SD","平均総移動距離","平均速度","点灯後速度変化"]}};
+T.ko={copied:"복사됨",proc:"분석 중",err:"이 영상을 읽을 수 없습니다(MP4 H.264 권장)",nr:"반응 없음",auto:"자동",
+cols:["파일","이름","개체","회차","빛 켜짐(s)","반응시간(s)","총 이동거리","평균 속도","최대 속도","움직임 비율","빛 전 속도","빛 후 속도"],
+scols:["이름","개체","실험 수","평균 반응시간(s)","반응시간 SD","평균 총 이동거리","평균 속도","빛 후 속도 변화"]};
+document.querySelectorAll('[data-t]').forEach(e=>T.ko[e.dataset.t]=e.textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='ko',R=[],sel=-1,isSample=false;
+const tr=k=>T[lang][k]??T.ko[k];
+const S=()=>({cm:parseFloat($('cm').value)||0,light:$('light').value===''?null:parseFloat($('light').value),fps:Math.max(1,Math.min(30,parseInt($('fps').value)||5)),thr:parseFloat($('thr').value)||0,diff:parseInt($('diff').value)||30,area:parseInt($('area').value)||12});
+const unit=()=>S().cm>0?'cm':'%W';
+const ids=['cm','light','fps','thr','diff','area'];
+try{const o=JSON.parse(localStorage.getItem('cent-set')||'{}');ids.forEach(i=>{if(o[i]!=null)$(i).value=o[i]});if(o.lang)lang=o.lang}catch(e){}
+const save=()=>{try{const o={lang};ids.forEach(i=>o[i]=$(i).value);localStorage.setItem('cent-set',JSON.stringify(o))}catch(e){}};
+
+function setLang(l){lang=l;document.documentElement.lang=l;$('lk').setAttribute('aria-pressed',l==='ko');$('lj').setAttribute('aria-pressed',l==='ja');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));document.title=tr('title');save();render()}
+$('lk').onclick=()=>setLang('ko');$('lj').onclick=()=>setLang('ja');
+
+function parseName(fn){const b=fn.replace(/\.[^.]+$/,'');const m=b.match(/^\s*([A-Za-z]+(?:\.[A-Za-z]+)*)[\s._-]*(\d+)[\s._-]+(\d+)/);
+ if(m)return{name:m[1],ind:m[2],trial:m[3]};const n=b.match(/^[A-Za-z.]*[A-Za-z]/);return{name:n?n[0]:b,ind:'?',trial:'?'}}
+
+/* ---------- metrics ---------- */
+function metrics(r){const s=S();const sc=s.cm>0?s.cm/r.W:100/r.W;const L=r.lightUser??s.light??r.lightAuto;
+ const P=r.pts;const sm=P.map((p,i)=>{if(!p.x&&p.x!==0)return null;let x=0,y=0,n=0;for(let k=i-1;k<=i+1;k++){const q=P[k];if(q&&q.x!=null){x+=q.x;y+=q.y;n++}}return{t:p.t,x:x/n*sc,y:y/n*sc}});
+ const sp=[];for(let i=1;i<sm.length;i++){const a=sm[i-1],b=sm[i];if(a&&b){const dt=b.t-a.t;sp.push({t:b.t,v:Math.hypot(b.x-a.x,b.y-a.y)/dt,d:Math.hypot(b.x-a.x,b.y-a.y)})}else sp.push({t:P[i].t,v:null,d:0})}
+ const val=sp.filter(q=>q.v!=null);let dist=0,mv=0;val.forEach(q=>{if(q.v>s.thr){dist+=q.d;mv++}});
+ const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ let rt=null;if(L!=null){for(let i=0;i<sp.length-2;i++){if(sp[i].t>=L&&[0,1,2].every(k=>sp[i+k].v!=null&&sp[i+k].v>s.thr)){rt=Math.max(0,sp[i].t-L);break}}}
+ const pre=L!=null?mean(val.filter(q=>q.t<L).map(q=>q.v)):null,post=L!=null?mean(val.filter(q=>q.t>=L).map(q=>q.v)):null;
+ return{L,sp,sm,rt,dist,avg:mean(val.map(q=>q.v)),max:val.length?Math.max(...val.map(q=>q.v)):null,mov:val.length?mv/val.length*100:null,pre,post,react:L!=null&&rt==null}}
+
+/* ---------- video analysis ---------- */
+const vid=$('vid'),wk=$('work'),wx=wk.getContext('2d',{willReadFrequently:true});
+const AW=240;
+const seek=t=>new Promise(res=>{let done=false;const f=()=>{if(!done){done=true;vid.removeEventListener('seeked',f);res()}};vid.addEventListener('seeked',f);vid.currentTime=t;setTimeout(f,4000)});
+function median(frames,a,b,n){const idx=[];const c=Math.min(25,b-a);for(let k=0;k<c;k++)idx.push(a+Math.floor((k+.5)*(b-a)/c));const len=frames[0].length,out=new Uint8Array(len),tmp=new Uint8Array(idx.length);
+ for(let p=0;p<len;p++){for(let k=0;k<idx.length;k++)tmp[k]=frames[idx[k]][p];tmp.sort();out[p]=tmp[tmp.length>>1]}return out}
+function blob(mask,w,h,minA){const lab=new Int32Array(w*h);let best=null,id=0;const st=[];
+ for(let i=0;i<w*h;i++){if(!mask[i]||lab[i])continue;id++;let n=0,sx=0,sy=0;st.push(i);lab[i]=id;
+  while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;n++;sx+=x;sy+=y;
+   for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1])if(q>=0&&mask[q]&&!lab[q]){lab[q]=id;st.push(q)}}
+  if(n>=minA&&(!best||n>best.n))best={n,x:sx/n,y:sy/n}}return best}
+async function analyze(file,k,total){const s=S();const url=URL.createObjectURL(file);vid.src=url;
+ try{await new Promise((ok,no)=>{vid.onloadedmetadata=ok;vid.onerror=no;setTimeout(no,15000)});}catch(e){URL.revokeObjectURL(url);throw e}
+ let dur=vid.duration;if(!isFinite(dur)){vid.currentTime=1e9;await seek(1e9);dur=vid.currentTime||0;}
+ const W=vid.videoWidth,H=vid.videoHeight;if(!W||!dur)throw 0;const w=AW,h=Math.round(H*AW/W);wk.width=w;wk.height=h;
+ const n=Math.max(2,Math.floor(dur*s.fps)),fr=[],br=[];
+ for(let i=0;i<n;i++){await seek(Math.min(dur-0.01,i/s.fps+0.001));wx.drawImage(vid,0,0,w,h);const d=wx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);let sum=0;
+  for(let p=0,q=0;q<g.length;p+=4,q++){g[q]=(d[p]*77+d[p+1]*150+d[p+2]*29)>>8;sum+=g[q]}fr.push(g);br.push(sum/g.length);
+  if(i%5===0){prog((k+i/n)/total,`${tr('proc')} ${k+1}/${total} · ${file.name} · ${Math.round(i/n*100)}%`);await new Promise(r=>setTimeout(r))}}
+ let j=-1,jm=0;for(let i=2;i<n;i++){const dd=Math.abs(br[i]-br[i-2]);if(dd>jm){jm=dd;j=i}}
+ const cut=jm>=8&&j>3&&j<n-3?j-1:-1;const segs=cut>0?[[0,cut],[cut+1,n]]:[[0,n]];const bgs=segs.map(([a,b])=>median(fr,a,b));
+ const pts=[];const mask=new Uint8Array(w*h);
+ for(let i=0;i<n;i++){const si=cut>0&&i>cut?1:0;if(cut>0&&Math.abs(i-cut)<=1){pts.push({t:i/s.fps,x:null,y:null});continue}
+  const g=fr[i],bg=bgs[si];for(let p=0;p<g.length;p++)mask[p]=Math.abs(g[p]-bg[p])>s.diff?1:0;const b=blob(mask,w,h,s.area);
+  pts.push(b?{t:i/s.fps,x:b.x*W/w,y:b.y*H/h}:{t:i/s.fps,x:null,y:null})}
+ const bg=bgs[bgs.length-1],im=wx.createImageData(w,h);for(let p=0;p<bg.length;p++){im.data.set([bg[p],bg[p],bg[p],255],p*4)}wx.putImageData(im,0,0);
+ const thumb=wk.toDataURL('image/jpeg',.7);URL.revokeObjectURL(url);
+ return{file:file.name,...parseName(file.name),W,H,dur,fps:s.fps,lightAuto:cut>0?(cut+1)/s.fps:null,lightUser:null,pts,thumb}}
+function prog(f,t){$('prog').classList.add('on');$('pbar').style.width=(f*100)+'%';$('ptxt').textContent=t}
+async function handle(files){files=[...files].filter(f=>f.type.startsWith('video')||/\.(mp4|mov|webm|avi|m4v|mkv)$/i.test(f.name));if(!files.length)return;
+ if(isSample){R=[];isSample=false}
+ for(let k=0;k<files.length;k++){try{R.push(await analyze(files[k],k,files.length))}catch(e){R.push({file:files[k].name,...parseName(files[k].name),err:true})}render()}
+ prog(1,'');$('prog').classList.remove('on');R.sort((a,b)=>(a.name+a.ind.padStart(4,'0')+a.trial.padStart(4,'0')).localeCompare(b.name+b.ind.padStart(4,'0')+b.trial.padStart(4,'0')));
+ if(sel<0)sel=R.findIndex(r=>!r.err);render()}
+
+/* ---------- sample ---------- */
+function sample(){R=[];isSample=true;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(const [nm,ind,base] of [['S.j','1',1.2],['S.j','2',2.6],['S.m','1',0.8],['S.m','2',3.5]])for(let t=1;t<=2;t++){
+  const W=1280,H=720,fps=5,L=20,react=L+base+rnd()*1.5;let x=300+rnd()*600,y=200+rnd()*300,a=rnd()*6.28;const pts=[];
+  for(let i=0;i<300;i++){const tt=i/fps;const v=tt<react?(rnd()<.15?18:1.5):(tt<react+12?55+rnd()*30:20*rnd());a+=(rnd()-.5)*.8;x+=Math.cos(a)*v/fps*4;y+=Math.sin(a)*v/fps*4;
+   if(x<40||x>W-40)a=Math.PI-a;if(y<40||y>H-40)a=-a;x=Math.max(40,Math.min(W-40,x));y=Math.max(40,Math.min(H-40,y));pts.push({t:tt,x,y})}
+  R.push({file:`${nm}.${ind}.${t}.mp4`,name:nm,ind,trial:String(t),W,H,dur:60,fps,lightAuto:L,lightUser:null,pts,thumb:null})}
+ sel=0;render()}
+
+/* ---------- render ---------- */
+const f2=v=>v==null||isNaN(v)?'–':v.toFixed(2);
+function render(){const u=unit();document.querySelectorAll('.u').forEach(e=>e.textContent=u);$('snote').classList.toggle('on',isSample);
+ const c=tr('cols');$('res').tHead.innerHTML='<tr>'+c.map((h,i)=>`<th>${esc(h)}${i>=6&&i!==9?` <small>(${u}${i>=7?'/s':''})</small>`:''}${i===9?' (%)':''}</th>`).join('')+'</tr>';
+ $('empty').style.display=R.length?'none':'block';
+ $('res').tBodies[0].innerHTML=R.map((r,i)=>{if(r.err)return`<tr><td>${esc(r.file)}</td><td colspan="11" style="text-align:left;color:var(--co)">${esc(tr('err'))}</td></tr>`;
+  const m=r.m=metrics(r);const auto=r.lightUser==null&&S().light==null&&r.lightAuto!=null;
+  return`<tr data-i="${i}" class="${i===sel?'sel':''}"><td>${esc(r.file)}</td><td><input class="s" data-k="name" data-i="${i}" value="${esc(r.name)}"></td><td><input class="s" data-k="ind" data-i="${i}" value="${esc(r.ind)}"></td><td><input class="s" data-k="trial" data-i="${i}" value="${esc(r.trial)}"></td>
+  <td><input type="number" step="0.1" data-k="lightUser" data-i="${i}" value="${m.L??''}" title="${auto?esc(tr('auto')):''}"></td><td class="num rt">${m.react?esc(tr('nr')):f2(m.rt)}</td><td class="num">${f2(m.dist)}</td><td class="num">${f2(m.avg)}</td><td class="num">${f2(m.max)}</td><td class="num">${m.mov==null?'–':m.mov.toFixed(0)}</td><td class="num">${f2(m.pre)}</td><td class="num">${f2(m.post)}</td></tr>`}).join('');
+ detail();summary();exportText()}
+$('res').addEventListener('click',e=>{const tr_=e.target.closest('tr[data-i]');if(tr_&&e.target.tagName!=='INPUT'){sel=+tr_.dataset.i;render()}});
+$('res').addEventListener('change',e=>{const t=e.target,i=t.dataset.i,k=t.dataset.k;if(i==null)return;const r=R[+i];
+ if(k==='lightUser')r.lightUser=t.value===''?null:parseFloat(t.value);else r[k]=t.value.trim();render()});
+
+function detail(){const r=R[sel];const cv=$('trk'),x=cv.getContext('2d');const svg=$('spd');
+ if(!r||r.err||!r.m){$('dname').textContent='';x.clearRect(0,0,cv.width,cv.height);svg.innerHTML='';return}
+ $('dname').textContent='· '+r.file;cv.width=640;cv.height=Math.round(640*r.H/r.W);const k=640/r.W;
+ const draw=()=>{x.strokeStyle='#ffffff10';for(let g=0;g<640;g+=40){x.beginPath();x.moveTo(g,0);x.lineTo(g,cv.height);x.stroke()}
+  const L=r.m.L;x.lineWidth=2.5;x.lineJoin='round';let prev=null;
+  for(const p of r.pts){if(p.x==null){prev=null;continue}if(prev){x.strokeStyle=L!=null&&p.t>=L?'#ff6f59':'#c9d4d0';x.beginPath();x.moveTo(prev.x*k,prev.y*k);x.lineTo(p.x*k,p.y*k);x.stroke()}prev=p}
+  const v=r.pts.filter(p=>p.x!=null);if(v.length){const a=v[0],b=v[v.length-1];x.fillStyle='#e6f5c8';x.beginPath();x.arc(a.x*k,a.y*k,6,0,7);x.fill();x.fillStyle='#ff6f59';x.beginPath();x.arc(b.x*k,b.y*k,7,0,7);x.fill()}};
+ if(r.thumb){const im=new Image();im.onload=()=>{x.globalAlpha=.55;x.drawImage(im,0,0,cv.width,cv.height);x.globalAlpha=1;draw()};im.src=r.thumb}else{x.fillStyle='#1b2b26';x.fillRect(0,0,cv.width,cv.height);draw()}
+ drawSpd()}
+function drawSpd(){const r=R[sel],svg=$('spd');if(!r||!r.m)return;const W=svg.clientWidth||600,H=240,pl=40,pb=24,pt=8;
+ const sp=r.m.sp,tm=r.dur||sp[sp.length-1].t,vm=Math.max(1e-6,...sp.map(q=>q.v||0))*1.1;const X=t=>pl+(W-pl-8)*t/tm,Y=v=>pt+(H-pt-pb)*(1-v/vm);
+ let d='',on=false;sp.forEach(q=>{if(q.v==null){on=false;return}d+=(on?'L':'M')+X(q.t).toFixed(1)+' '+Y(q.v).toFixed(1);on=true});
+ const tk=[0,.5,1].map(f=>vm/1.1*f);const L=r.m.L,thr=S().thr;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=tk.map(v=>`<line x1="${pl}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`).join('')+
+ [0,.25,.5,.75,1].map(f=>`<text x="${X(tm*f)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${(tm*f).toFixed(0)}s</text>`).join('')+
+ (thr<vm?`<line x1="${pl}" x2="${W-8}" y1="${Y(thr)}" y2="${Y(thr)}" stroke="var(--mute)" stroke-dasharray="4 3"/>`:'')+
+ (L!=null?`<rect x="${X(L)}" y="${pt}" width="${Math.max(0,X(tm)-X(L))}" height="${H-pt-pb}" fill="#ff6f59" opacity=".07"/><line x1="${X(L)}" x2="${X(L)}" y1="${pt}" y2="${H-pb}" stroke="#ff6f59" stroke-width="2.5"/>`:'')+
+ `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+(r.m.rt!=null?`<circle cx="${X(L+r.m.rt)}" cy="${Y(thr)}" r="5" fill="#ff6f59"/>`:'')}
+const ro=new ResizeObserver(drawSpd);ro.observe($('spd'));
+
+function groups(){const G={};R.filter(r=>!r.err&&r.m).forEach(r=>{const key=r.name+'\u0000'+r.ind;(G[key]??=[]).push(r)});
+ const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+ return Object.values(G).map(rs=>{const rts=rs.map(r=>r.m.rt).filter(v=>v!=null);const ch=rs.filter(r=>r.m.pre&&r.m.post!=null).map(r=>r.m.post/r.m.pre);
+  return{name:rs[0].name,ind:rs[0].ind,n:rs.length,rt:mean(rts),rtsd:sd(rts),dist:mean(rs.map(r=>r.m.dist)),avg:mean(rs.map(r=>r.m.avg).filter(v=>v!=null)),ch:mean(ch)}})
+ .sort((a,b)=>(a.name+a.ind.padStart(4,'0')).localeCompare(b.name+b.ind.padStart(4,'0')))}
+function summary(){const g=groups(),u=unit(),c=tr('scols');
+ $('sumt').tHead.innerHTML='<tr>'+c.map((h,i)=>`<th>${esc(h)}${i===5?` (${u})`:i===6?` (${u}/s)`:''}</th>`).join('')+'</tr>';
+ $('sumt').tBodies[0].innerHTML=g.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${esc(r.ind)}</td><td class="num">${r.n}</td><td class="num">${f2(r.rt)}</td><td class="num">${f2(r.rtsd)}</td><td class="num">${f2(r.dist)}</td><td class="num">${f2(r.avg)}</td><td class="num">${r.ch==null?'–':'×'+r.ch.toFixed(2)}</td></tr>`).join('');
+ const bars=(k,cls)=>{const mx=Math.max(1e-9,...g.map(r=>r[k]||0));return g.map(r=>`<div class="br ${cls}"><span>${esc(r.name)}.${esc(r.ind)}</span><div><i style="width:${(r[k]||0)/mx*100}%"></i></div><span class="num">${f2(r[k])}</span></div>`).join('')};
+ $('b1').innerHTML=bars('rt','rt');$('b2').innerHTML=bars('dist','')}
+
+function rows(){const u=unit();const h=['file','name','individual','trial','light_on_s','reaction_time_s',`total_distance_${u}`,`mean_speed_${u}_s`,`max_speed_${u}_s`,'moving_pct',`speed_before_${u}_s`,`speed_after_${u}_s`];
+ return[h,...R.filter(r=>!r.err&&r.m).map(r=>[r.file,r.name,r.ind,r.trial,r.m.L??'',r.m.rt==null?'':r.m.rt.toFixed(2),...[r.m.dist,r.m.avg,r.m.max,r.m.mov,r.m.pre,r.m.post].map(v=>v==null?'':v.toFixed(2))])]}
+function exportText(){$('out').value=rows().map(r=>r.map(v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n')}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){$('out').value=t;$('out').select()}$('ok').textContent=tr('copied');setTimeout(()=>$('ok').textContent='',1800)}
+$('ccsv').onclick=()=>copy($('out').value);
+$('cjson').onclick=()=>copy(JSON.stringify(R.filter(r=>!r.err&&r.m).map(r=>({file:r.file,name:r.name,individual:r.ind,trial:r.trial,unit:unit(),light_on_s:r.m.L,reaction_time_s:r.m.rt,total_distance:r.m.dist,mean_speed:r.m.avg,max_speed:r.m.max,moving_pct:r.m.mov,speed_before:r.m.pre,speed_after:r.m.post,track:r.m.sm.map(p=>p&&{t:p.t,x:+p.x.toFixed(3),y:+p.y.toFixed(3)})})),null,1));
+
+/* ---------- events ---------- */
+const dz=$('drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>handle(e.dataTransfer.files));
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('file').onchange=e=>{handle(e.target.files);e.target.value=''};
+$('sample').onclick=e=>{e.preventDefault();e.stopPropagation();sample()};
+$('clear').onclick=e=>{e.preventDefault();e.stopPropagation();R=[];sel=-1;isSample=false;render()};
+['cm','light','thr'].forEach(i=>$(i).addEventListener('input',()=>{save();render()}));
+['fps','diff','area'].forEach(i=>$(i).addEventListener('change',save));
+setLang(lang);
+}
+</script>
+</body>
+</html>
