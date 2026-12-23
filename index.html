@@ -120,11 +120,21 @@ th:first-child,td:first-child{text-align:left}
 .vl{display:flex;gap:4px}
 .vl span{flex:1;text-align:center;font-size:11px;color:var(--mute);min-width:0;overflow:hidden}
 .fimg{width:100%;height:auto;border-radius:12px;display:block}
+.pimg{max-width:720px;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.pdl{display:inline-block;padding:10px 18px;border-radius:10px;background:var(--co);color:#fff;font-weight:700;text-decoration:none}
 .cav{font-size:14px;color:var(--mute);margin:12px 0 0;padding-left:1.2em}
 .cav li{margin:4px 0}
 #ft tr.out td{color:var(--mute);text-decoration:line-through}
 #ft td:nth-child(2){text-align:left}
 </style>
+<section class="fd" id="poster">
+ <div class="w">
+  <h2 data-t="p_h">발표 포스터</h2>
+  <p class="lead2" data-t="p_lead">영상 분석 결과를 한 장으로 정리한 한·일 공동 연구 포스터입니다.</p>
+  <p style="margin:0 0 14px"><a class="pdl" href="poster.pdf" download data-t="p_dl">포스터 PDF 내려받기</a></p>
+  <a href="poster.pdf"><img class="fimg pimg" src="poster.jpg" alt="왕지네 빛 반응 실험 포스터. 연구 배경, 실험 대상, 예비 실험, 분석 방법, 결과, 고찰, 결론" loading="lazy"></a>
+ </div>
+</section>
 <section class="fd" id="findings">
  <div class="w">
   <h2 data-t="f_h">실제 실험 결과 (영상 20개 분석)</h2>
@@ -244,6 +254,7 @@ textarea{width:100%;height:180px;font:13px/1.4 ui-monospace,monospace;background
 <script>
 {
 const T={ko:{},ja:{
+p_h:"発表ポスター",p_lead:"動画解析の結果を1枚にまとめた日韓共同研究のポスターです。",p_dl:"ポスターPDFをダウンロード",
 f_h:"実際の実験結果(動画20本を解析)",f_k1:"解析した動画",f_k1s:"S.m.5.1はムカデが映っておらず除外",f_k2:"S.jの平均速度",f_k3:"S.mの平均速度",f_unit:"土の一辺(L)の%/秒",f_k4:"端にいた割合",f_k4s:"壁側10%以内にいた時間",f_g:"種・回別の平均",f_gs:"各グループの動画の平均です。",cv_1:"1回目",cv_2:"2回目",f_s:"動画ごとの平均移動速度",f_ss:"ムカデが映っている時間だけで計算(Lの%/秒)。",f_t:"カバーの下(上半分)にいた時間の割合",f_ts:"同じ個体の1回目・2回目が並んでいます。",f_p:"動画ごとの移動経路",f_ps:"見つけたムカデの位置をつないだ線です。紫から始まり黄色で終わります。",f_tb:"動画ごとの測定値",c1:"背景と違う部分をムカデとみなし、1秒に10回位置を記録しました。距離の単位Lは土の正方形の一辺の長さです。",c4:"ムカデが土の隅にもぐっていた時間（S.m.1.1 101〜131秒、S.m.1.2 21秒〜最後、S.j.4.1 95秒〜最後、S.j.5.1 129秒〜最後）は動画を2秒ごとに目で確認しました。この時間は暗い区域にいたとみなしてカバーの下の割合に入れ、速度・端の計算からは除きました。",c2:"カバーは赤と透明を使いましたが、同じ役割なので区別せず、1回目・2回目だけで分けました。S.mで2回目にカバーの下にいる時間が増えたのは、環境に慣れた影響かもしれません。",c3:"種ごとに4〜5匹なので、差が偶然かどうか判断するにはさらに繰り返しが必要です。",
 m_spd:"平均速度",m_edge:"端にいた割合(%)",m_top:"上半分にいた割合(%)",half:"半分",
 fcols:["動画","回","長さ(秒)","映った時間(%)","移動距離(L)","速度(L%/秒)","動いた時間(%)","端(%)","上半分(%)"],
