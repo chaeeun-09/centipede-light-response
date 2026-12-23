@@ -120,25 +120,39 @@ th:first-child,td:first-child{text-align:left}
 .vl{display:flex;gap:4px}
 .vl span{flex:1;text-align:center;font-size:11px;color:var(--mute);min-width:0;overflow:hidden}
 .fimg{width:100%;height:auto;border-radius:12px;display:block}
-.pimg{max-width:720px;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.15)}
-.pdl{display:inline-block;padding:10px 18px;border-radius:10px;background:var(--co);color:#fff;font-weight:700;text-decoration:none}
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 18px}
+.ov>div{background:var(--card);border-radius:12px;padding:14px 16px}
+.ov b{display:block;margin-bottom:4px}
+.cc{background:#d4502a;color:#fff;border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.cc h3{margin:0 0 8px;font-size:19px}
+.cc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.cc .g div{background:rgba(70,20,8,.28);border-radius:10px;padding:10px 12px;font-size:14px}
+.cc p{margin:0;font-weight:700}
+.dis{margin:16px 0 0;padding-left:1.2em}
+.dis li{margin:6px 0}
 .cav{font-size:14px;color:var(--mute);margin:12px 0 0;padding-left:1.2em}
 .cav li{margin:4px 0}
 #ft tr.out td{color:var(--mute);text-decoration:line-through}
 #ft td:nth-child(2){text-align:left}
 </style>
-<section class="fd" id="poster">
- <div class="w">
-  <h2 data-t="p_h">발표 포스터</h2>
-  <p class="lead2" data-t="p_lead">영상 분석 결과를 한 장으로 정리한 한·일 공동 연구 포스터입니다.</p>
-  <p style="margin:0 0 14px"><a class="pdl" href="poster.pdf" download data-t="p_dl">포스터 PDF 내려받기</a></p>
-  <a href="poster.pdf"><img class="fimg pimg" src="poster.jpg" alt="왕지네 빛 반응 실험 포스터. 연구 배경, 실험 대상, 예비 실험, 분석 방법, 결과, 고찰, 결론" loading="lazy"></a>
- </div>
-</section>
 <section class="fd" id="findings">
  <div class="w">
-  <h2 data-t="f_h">실제 실험 결과 (영상 20개 분석)</h2>
+  <h2 data-t="f_h">연구 결과 (영상 20개 분석)</h2>
   <p class="lead2" id="flead"></p>
+  <div class="ov">
+   <div><b data-t="o_q1">연구 질문</b><span data-t="o_q2">같은 환경에 사는 두 종의 왕지네는 빛에 다르게 반응할까?</span></div>
+   <div><b data-t="o_s1">실험 대상</b><span data-t="o_s2">S.j = 아오즈무카데 (Scolopendra japonica), S.m = 토비즈무카데 (Scolopendra mutilans). 종마다 5마리, 개체마다 2회 촬영.</span></div>
+   <div><b data-t="o_m1">방법</b><span data-t="o_m2">흙 정사각형 위쪽 절반을 덮개로 가리고 위에서 촬영했다. 덮개 아래나 흙 속에 있던 시간을 어두운 쪽에 머문 시간으로 쟀다.</span></div>
+  </div>
+  <div class="cc">
+   <h3 data-t="k_h">결론</h3>
+   <p data-t="k_m">같은 환경에 사는 두 종의 가장 뚜렷한 차이는 ‘빛 반응’보다 ‘활동량’이었다.</p>
+   <div class="g">
+    <div data-t="k_1">① 움직임: 아오즈무카데가 토비즈무카데보다 약 2.1배 빨랐다.</div>
+    <div data-t="k_2">② 어두운 쪽: 1회차엔 아오즈무카데가 더 오래(37% 대 27%), 2회차엔 토비즈무카데가 더 오래(63% 대 37%) 머물렀다. 익숙해진 영향일 수도 있어 단정할 수 없다.</div>
+    <div data-t="k_3">③ 공통점: 두 종 모두 시간의 약 90%를 벽 쪽에서 보냈다.</div>
+   </div>
+  </div>
   <div class="kp">
    <div><small data-t="f_k1">분석한 영상</small><strong id="fk1"></strong><small data-t="f_k1s">S.m.5.1은 지네가 보이지 않아 제외</small></div>
    <div><small data-t="f_k2">S.j 평균 속도</small><strong id="fk2"></strong><small data-t="f_unit">흙 한 변(L)의 %/초</small></div>
@@ -166,6 +180,14 @@ th:first-child,td:first-child{text-align:left}
     <li data-t="c2">덮개는 빨간색과 투명한 것을 썼지만 둘은 같은 역할이라 구분하지 않고, 1회차·2회차로만 나눴습니다. S.m에서 2회차에 덮개 아래 체류가 늘어난 것은 실험 환경에 익숙해진 영향일 수 있습니다.</li>
     <li data-t="c3">종마다 4~5마리라서, 차이가 우연인지 판단하려면 반복 실험이 더 필요합니다.</li>
    </ul>
+  </div>
+  <div class="fp" style="margin-top:16px"><h3 data-t="d_h">고찰</h3>
+   <ol class="dis">
+    <li data-t="d_1">토비즈무카데는 1회차(27%)보다 2회차(63%)에 어두운 쪽에 훨씬 오래 머물렀다.</li>
+    <li data-t="d_2">아오즈무카데는 1·2회차가 같아(37%와 37%) 회차에 따른 변화가 없었다.</li>
+    <li data-t="d_3">두 종 모두 빛보다 벽을 따라 움직이는 성질이 강하게 나타났다.</li>
+    <li data-t="d_4">토비즈무카데의 2회차 변화는 실험 환경에 익숙해진 영향일 수도 있다. 회차를 늘려 확인할 필요가 있다.</li>
+   </ol>
   </div>
  </div>
 </section>
@@ -254,8 +276,8 @@ textarea{width:100%;height:180px;font:13px/1.4 ui-monospace,monospace;background
 <script>
 {
 const T={ko:{},ja:{
-p_h:"発表ポスター",p_lead:"動画解析の結果を1枚にまとめた日韓共同研究のポスターです。",p_dl:"ポスターPDFをダウンロード",
-f_h:"実際の実験結果(動画20本を解析)",f_k1:"解析した動画",f_k1s:"S.m.5.1はムカデが映っておらず除外",f_k2:"S.jの平均速度",f_k3:"S.mの平均速度",f_unit:"土の一辺(L)の%/秒",f_k4:"端にいた割合",f_k4s:"壁側10%以内にいた時間",f_g:"種・回別の平均",f_gs:"各グループの動画の平均です。",cv_1:"1回目",cv_2:"2回目",f_s:"動画ごとの平均移動速度",f_ss:"ムカデが映っている時間だけで計算(Lの%/秒)。",f_t:"カバーの下(上半分)にいた時間の割合",f_ts:"同じ個体の1回目・2回目が並んでいます。",f_p:"動画ごとの移動経路",f_ps:"見つけたムカデの位置をつないだ線です。紫から始まり黄色で終わります。",f_tb:"動画ごとの測定値",c1:"背景と違う部分をムカデとみなし、1秒に10回位置を記録しました。距離の単位Lは土の正方形の一辺の長さです。",c4:"ムカデが土の隅にもぐっていた時間（S.m.1.1 101〜131秒、S.m.1.2 21秒〜最後、S.j.4.1 95秒〜最後、S.j.5.1 129秒〜最後）は動画を2秒ごとに目で確認しました。この時間は暗い区域にいたとみなしてカバーの下の割合に入れ、速度・端の計算からは除きました。",c2:"カバーは赤と透明を使いましたが、同じ役割なので区別せず、1回目・2回目だけで分けました。S.mで2回目にカバーの下にいる時間が増えたのは、環境に慣れた影響かもしれません。",c3:"種ごとに4〜5匹なので、差が偶然かどうか判断するにはさらに繰り返しが必要です。",
+o_q1:"研究の問い",o_q2:"同じ環境にすむ2種のオオムカデは、光に違う反応をするのか？",o_s1:"実験対象",o_s2:"S.j＝アオズムカデ（Scolopendra japonica）、S.m＝トビズムカデ（Scolopendra mutilans）。各種5匹、各個体2回撮影。",o_m1:"方法",o_m2:"土の正方形の上半分をカバーで覆い、真上から撮影した。カバーの下や土の中にいた時間を暗い側にいた時間として測った。",k_h:"結論",k_m:"同じ環境の2種のいちばんはっきりした違いは「光への反応」より「活動量」だった。",k_1:"① 動き：アオズムカデはトビズムカデより約2.1倍速かった。",k_2:"② 暗い側：1回目はアオズムカデ（37％対27％）、2回目はトビズムカデ（63％対37％）が長くいた。慣れの影響かもしれず、断定できない。",k_3:"③ 共通点：両種とも時間の約90％を壁際で過ごした。",d_h:"考察",d_1:"トビズムカデは1回目（27％）より2回目（63％）に暗い側に長くいた。",d_2:"アオズムカデは1回目と2回目が同じ（37％と37％）で、回による変化がなかった。",d_3:"両種とも、光よりも壁に沿って動く性質が強く表れた。",d_4:"トビズムカデの2回目の変化は、環境に慣れた影響かもしれない。回数を増やして確かめる必要がある。",
+f_h:"研究結果(動画20本を解析)",f_k1:"解析した動画",f_k1s:"S.m.5.1はムカデが映っておらず除外",f_k2:"S.jの平均速度",f_k3:"S.mの平均速度",f_unit:"土の一辺(L)の%/秒",f_k4:"端にいた割合",f_k4s:"壁側10%以内にいた時間",f_g:"種・回別の平均",f_gs:"各グループの動画の平均です。",cv_1:"1回目",cv_2:"2回目",f_s:"動画ごとの平均移動速度",f_ss:"ムカデが映っている時間だけで計算(Lの%/秒)。",f_t:"カバーの下(上半分)にいた時間の割合",f_ts:"同じ個体の1回目・2回目が並んでいます。",f_p:"動画ごとの移動経路",f_ps:"見つけたムカデの位置をつないだ線です。紫から始まり黄色で終わります。",f_tb:"動画ごとの測定値",c1:"背景と違う部分をムカデとみなし、1秒に10回位置を記録しました。距離の単位Lは土の正方形の一辺の長さです。",c4:"ムカデが土の隅にもぐっていた時間（S.m.1.1 101〜131秒、S.m.1.2 21秒〜最後、S.j.4.1 95秒〜最後、S.j.5.1 129秒〜最後）は動画を2秒ごとに目で確認しました。この時間は暗い区域にいたとみなしてカバーの下の割合に入れ、速度・端の計算からは除きました。",c2:"カバーは赤と透明を使いましたが、同じ役割なので区別せず、1回目・2回目だけで分けました。S.mで2回目にカバーの下にいる時間が増えたのは、環境に慣れた影響かもしれません。",c3:"種ごとに4〜5匹なので、差が偶然かどうか判断するにはさらに繰り返しが必要です。",
 m_spd:"平均速度",m_edge:"端にいた割合(%)",m_top:"上半分にいた割合(%)",half:"半分",
 fcols:["動画","回","長さ(秒)","映った時間(%)","移動距離(L)","速度(L%/秒)","動いた時間(%)","端(%)","上半分(%)"],
 flead:(j,m,r,e)=>`S.jは平均 <b>${j}</b>%/秒でS.m(<b>${m}</b>)より約<b>${r}</b>倍速く動きました。両種とも映っていた時間の<b>${e}</b>%を土の端で過ごしました。`,
